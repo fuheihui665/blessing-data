@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>放开那三国2</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --blue:#2563eb;
+    --blue-2:#1d4ed8;
+    --blue-soft:#eff5ff;
+    --ice:#f6f9ff;
+    --ink:#1b2a41;
+    --ink-2:#5a6b85;
+    --ink-3:#93a3bd;
+    --line:#e2ebf9;
+    --line-2:#cfdcf2;
+    --green:#1f7a4d;
+    --white:#fff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:var(--ice);
+    min-height:100vh;
+    padding:20px 10px 60px;
+  }
+  .wrap{max-width:820px;margin:0 auto}
+
+  /* ===== 头部 ===== */
+  header{margin-bottom:14px;text-align:center}
+  h1{
+    font-size:clamp(19px,4.4vw,25px);font-weight:700;letter-spacing:.05em;
+    margin:0 0 6px;color:var(--ink);cursor:default;
+  }
+  .upd{font-size:11px;line-height:1.95;letter-spacing:.05em;color:#9aabc4;font-variant-numeric:tabular-nums}
+  .upd .lbl{color:#bccbe0;margin-right:3px}
+
+  /* ===== 版本切换 ===== */
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 10px;border:1px solid var(--line-2);border-radius:9px;
+    background:var(--white);color:var(--ink-2);
+    font-family:inherit;font-size:13px;letter-spacing:.03em;
+    cursor:pointer;transition:all .15s;
+  }
+  .tab.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-2);font-weight:500}
+  .tab .n{font-size:11px;color:#a6b6cf;font-variant-numeric:tabular-nums}
+  .tab.on .n{color:#5b8ad6}
+  .badge{
+    display:inline-block;padding:1px 6px;border-radius:4px;
+    font-size:10px;letter-spacing:.05em;line-height:1.7;font-weight:400;
+  }
+  .badge.mine{background:#e8f0ff;color:#2a5fb0;border:1px solid #cfe0f8}
+  .badge.share{background:#e9f8ef;color:var(--green);border:1px solid #c9ecd8}
+
+  /* ===== 状态条 ===== */
+  .meta{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:7px 11px;margin-bottom:10px;flex-wrap:wrap;
+    background:var(--white);border:1px solid var(--line);border-radius:9px;
+    font-size:11.5px;color:var(--ink-2);letter-spacing:.02em;
+  }
+  .meta .l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .meta b{color:var(--blue);font-weight:600}
+  .meta .who{color:var(--green)}
+  button{font-family:inherit;cursor:pointer;border-radius:7px;transition:all .15s;font-size:12.5px}
+  .ghost{padding:4px 10px;background:var(--white);color:var(--ink-2);border:1px solid var(--line-2)}
+  .ghost:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+  .primary{padding:6px 14px;background:var(--blue);color:#fff;border:1px solid var(--blue)}
+  .primary:hover{background:var(--blue-2)}
+
+  /* ===== 列表 ===== */
+  .list{display:flex;flex-direction:column;gap:6px}
+  .row{
+    display:flex;align-items:center;gap:9px;width:100%;
+    padding:6px 12px;background:var(--white);
+    border:1px solid var(--line);border-radius:7px;line-height:1.6;
+    cursor:pointer;user-select:none;
+    transition:background .13s, border-color .13s;
+  }
+  .row:hover{border-color:#b9d2ef}
+  .row:active{background:var(--blue-soft)}
+  .row .idx{
+    flex:0 0 auto;font-size:11px;color:#a4b6cf;
+    font-variant-numeric:tabular-nums;min-width:20px;text-align:right;letter-spacing:-.02em;
+  }
+  .row .txt{
+    flex:1;min-width:0;font-size:clamp(14px,4vw,15px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.015em;
+  }
+  .row.copied{background:#d9e6fa;border-color:#8db3e6}
+  .row.copied .txt{color:#153063}
+  .row.copied .idx{color:#3a68ad}
+
+  /* ===== 小字说明 ===== */
+  .guide{margin-bottom:10px}
+  .guide-btn{
+    background:none;border:0;padding:2px 0;cursor:pointer;
+    color:#9aabc4;font-family:inherit;font-size:11px;letter-spacing:.04em;
+  }
+  .guide-btn:hover{color:var(--blue)}
+  .guide-body{
+    font-size:11px;line-height:1.9;color:#8fa2bd;
+    padding:5px 3px 0;letter-spacing:.02em;
+  }
+  .guide-body[hidden]{display:none}
+  .guide-body p{margin:0}
+
+  /* ===== 空 / 状态 ===== */
+  .hint{
+    padding:34px 16px;text-align:center;
+    background:var(--white);border:1px dashed var(--line-2);border-radius:10px;
+    font-size:13px;color:var(--ink-2);line-height:2;
+  }
+  .hint small{display:block;font-size:11.5px;color:var(--ink-3);letter-spacing:.03em}
+  .hint .acts{margin-top:12px}
+
+  /* ===== 编辑区 ===== */
+  .editor{background:var(--white);border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:11px}
+  .editor[hidden]{display:none}
+  .editor .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;flex-wrap:wrap}
+  .editor .head strong{font-size:12.5px;color:var(--ink);font-weight:600;letter-spacing:.03em}
+  .editor .head .warn{font-size:11px;color:#a08a5f;background:#fdf7ec;border:1px solid #f2e6c9;padding:2px 7px;border-radius:5px}
+  .seg{display:flex;gap:6px;margin-bottom:9px;flex-wrap:wrap}
+  .seg button{
+    padding:5px 11px;border:1px solid var(--line-2);background:#fff;color:var(--ink-2);
+    font-size:12px;
+  }
+  .seg button.on{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-2);font-weight:500}
+  .nameip{
+    width:100%;padding:7px 10px;margin-bottom:9px;
+    border:1px solid var(--line-2);border-radius:7px;background:#fbfdff;
+    font-family:inherit;font-size:12.5px;color:var(--ink);outline:none;
+  }
+  .nameip:focus{border-color:var(--blue);background:#fff}
+  .nameip[hidden]{display:none}
+  textarea{
+    width:100%;min-height:220px;resize:vertical;display:block;
+    padding:10px 11px;border:1px solid var(--line-2);border-radius:7px;
+    background:#fbfdff;color:var(--ink);font-family:inherit;
+    font-size:13px;line-height:1.8;outline:none;
+  }
+  textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+  .bulk{margin-bottom:9px}
+  .bulk[hidden]{display:none}
+  .bulk-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+  .rows{
+    max-height:58vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);border-radius:7px;background:#fbfdff;padding:5px;
+  }
+  .erow{display:flex;align-items:center;gap:8px;padding:1px 2px;border-radius:6px}
+  .erow:focus-within{background:#eef5ff}
+  .eidx{flex:0 0 auto;min-width:24px;text-align:right;font-size:11px;color:#a4b6cf;font-variant-numeric:tabular-nums}
+  .erow:focus-within .eidx{color:var(--blue)}
+  .einp{
+    flex:1;min-width:0;padding:5px 8px;border:1px solid transparent;border-radius:6px;
+    background:transparent;color:var(--ink);font-family:inherit;font-size:13px;line-height:1.6;outline:none;
+  }
+  .einp:hover{border-color:var(--line)}
+  .einp:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+  .editor-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;flex-wrap:wrap}
+  .tip{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+  .editor-foot .grp{display:flex;gap:7px}
+
+  /* ===== 提示 ===== */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,14px);
+    padding:9px 17px;border-radius:999px;background:rgba(27,42,65,.94);color:#fff;
+    font-size:12.5px;letter-spacing:.04em;box-shadow:0 14px 30px -16px rgba(20,35,60,.7);
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;max-width:88vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:420px){
+    body{padding:16px 8px 56px}
+    .row{padding:6px 10px;gap:8px}
+    .upd{font-size:10.5px}
+    .meta{padding:6px 9px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1 id="title">放开那三国2</h1>
+    <div class="upd" id="upd"></div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" id="tabMine"><span class="badge mine">默认</span>我的版本<span class="n" id="nMine">0</span></button>
+    <button class="tab" id="tabShare"><span class="badge share">共享</span>公共版本<span class="n" id="nShare">0</span></button>
+  </div>
+
+  <div class="meta">
+    <div class="l" id="metaText"></div>
+    <div class="l">
+      <button class="ghost" id="refreshBtn" hidden>刷新</button>
+      <button class="ghost" id="copyAllBtn">复制全部</button>
+    </div>
+  </div>
+
+  <!-- ===== 小字说明 ===== -->
+  <div class="guide">
+    <button class="guide-btn" id="guideBtn">使用说明 ▾</button>
+    <div class="guide-body" id="guideBody">
+      <p>· 点任意一行就是复制这一条，复制过的会变成深蓝色。</p>
+      <p>· 「我的版本」改完只存在你自己的手机上，别人看不到，也不影响任何人。</p>
+      <p>· 「公共版本」改完所有人都能看到，右上会显示你的昵称和更新时间。</p>
+      <p>· 想改内容：连续点上方标题 5 下 → 选要改哪个版本 → 按序号逐条改 → 填个昵称 → 保存。</p>
+      <p>· 懒得多改：连点标题 5 下后点「整段粘贴」，把别人给你的整段发过来替换即可。</p>
+    </div>
+  </div>
+
+  <!-- ===== 隐藏编辑区 ===== -->
+  <section class="editor" id="editor" hidden>
+    <div class="head">
+      <strong>编辑清单</strong>
+      <span class="warn" id="editWarn">我的版本只保存在你这台设备</span>
+    </div>
+
+    <div class="seg" id="seg">
+      <button data-t="mine" class="on">我的版本</button>
+      <button data-t="share">公共版本</button>
+    </div>
+
+    <input class="nameip" id="nameIp" placeholder="你的昵称（会显示在公共版本上）" maxlength="12" hidden>
+
+    <div class="bulk" id="bulk" hidden>
+      <textarea id="ta" spellcheck="false" placeholder="一行一条，粘贴后点「应用到列表」。序号会自动整理，空行自动去掉。"></textarea>
+      <div class="bulk-foot">
+        <span class="tip">整段替换：带不带序号都行</span>
+        <button class="ghost" id="applyBtn">应用到列表</button>
+      </div>
+    </div>
+
+    <div class="rows" id="editRows"></div>
+
+    <div class="editor-foot">
+      <span class="tip">改完点「保存」；上面显示的就是序号</span>
+      <div class="grp">
+        <button class="ghost" id="bulkBtn">整段粘贴</button>
+        <button class="ghost" id="resetBtn">跟随默认</button>
+        <button class="ghost" id="cancelBtn">收起</button>
+        <button class="primary" id="saveBtn">保存</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="list" id="list"></div>
+  <div class="hint" id="hint" hidden></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ① 共享存储：GitHub 仓库（方案 A，页面直连 GitHub API）
+   token 只授权下面这一个仓库的 Contents 读写
+   ============================================================ */
+const SHARED = {
+  owner:  "fuheihui665",
+  repo:   "blessing-data",
+  branch: "main",
+  path:   "data.json",
+  token:  ""
+};
+
+/* ============================================================
+   ② 我的版本（默认，写死在页面里）
+   ============================================================ */
+const LAST_UPDATE = "2026-12-28 14:28";
+const VERSION = "2026-12-28.2";
+
+const DEFAULT = [
+  "愿新年，胜旧年。所求皆如愿，所行化坦途。",
+  "岁岁常欢愉，年年皆胜意。",
+  "愿你所求皆有回应，所行皆无遗憾。",
+  "一元复始，万象更新。愿新岁平安顺遂。",
+  "愿日子清透，世事温柔，前程有光。",
+  "忙碌有价，清闲有趣，愿新岁万事妥帖。",
+  "旧岁千重锦，新年百尺竿，愿君步步高。",
+  "愿美好如期而至，愿幸运不期而遇。",
+  "愿你的努力都被看见，你的期待都有回音。",
+  "山河远阔，人间烟火，愿你都不辜负。",
+  "愿新岁多喜乐，长安宁，常安宁。",
+  "愿今年胜旧年，此去皆佳境。",
+  "新年新气象，愿心之所向，皆可抵达。",
+  "愿寒意散尽，春意自来，诸事顺遂。",
+  "愿你翻过的山都不陡，走过的路都不远。",
+  "新岁伊始，愿所愿不落空，所盼不迟到。",
+  "愿你有清风明月，也有柴米三餐。",
+  "愿新岁里，喜事常有，烦恼少有。",
+  "一夜好风吹，新花千万枝，愿君春风得意。",
+  "愿你口袋里有钱，心里有光，眼里有星辰。",
+  "生日快乐，愿你活成自己喜欢的样子。",
+  "又长一岁，愿你少年心气不减，热爱不减。",
+  "愿生日这天许下的愿望，来年都能兑现。",
+  "生日快乐，愿你所到之处遍地阳光。",
+  "愿新的一岁，风是暖的，人是真的，你是被爱的。",
+  "生日快乐，愿你有盔甲也有软肋，有余力也有余地。",
+  "愿你岁岁有今日，年年有今朝。",
+  "生日快乐，愿快乐不只今天，而是每天。",
+  "愿你今后的每一年，都比今年更自在。",
+  "蜡烛吹了，愿愿望悄悄实现。",
+  "祝您身体健康，福寿安康，笑口常开。",
+  "愿您身子骨硬朗，日子过得舒心自在。",
+  "寿比南山不老松，福如东海长流水。",
+  "愿您少些操劳，多些清闲，岁岁平安。",
+  "天冷了，记得添衣，愿您康健无忧。",
+  "祝您心宽体健，儿孙绕膝，日日欢喜。",
+  "愿您年年康健，朝朝心宽意顺。",
+  "祝您平安喜乐，福寿绵长。",
+  "愿您吃得香、睡得稳、走得动，这就是福。",
+  "祝您四季平安，八节安康。",
+  "祝您事业顺遂，所谋皆成，所行皆坦。",
+  "感谢一路关照，愿您前程似锦，所愿皆成。",
+  "愿您事业乘风破浪，生活温柔顺遂。",
+  "祝您步步高升，诸事称心。",
+  "辛苦了，愿您少些加班，多些休息。",
+  "愿新的一年合作愉快，共赴佳境。",
+  "祝您项目顺利，团队和谐，年终有余。",
+  "愿您在每个重要场合，都有人为你鼓掌。",
+  "祝您工作顺利，事事顺心，收入翻倍。",
+  "愿您手里有活，心里有底，前路有光。",
+  "祝我们有说不完的话，喝不完的茶。",
+  "愿各自努力，顶峰相见，还能一起大笑。",
+  "祝你开心，也祝你自由；祝你富有，也祝你不累。",
+  "谢谢你一路相伴，愿情谊越走越远。",
+  "愿你身边永远有敢跟你说真话的人。",
+  "江湖路远，后会有期，愿你一路平安。",
+  "新的一年，愿你有钱有闲有健康。",
+  "愿你身边的人，都是真心待你的人。",
+  "愿你的聊天框里，永远有人秒回。",
+  "祝你事事顺利，天天开心，年年有余。",
+  "往后余生，风雪是你，平淡也是你。",
+  "遇见你之后，年头年尾都有了期待。",
+  "愿我们把日子过成诗，柴米油盐也有浪漫。",
+  "谢谢你成为我的例外和偏爱，愿岁岁年年。",
+  "以后的每一年，都想和你一起过。",
+  "愿我们熬得过鸡毛蒜皮，也走得完山川湖海。",
+  "愿你常笑，我常在；愿我们慢慢变老。",
+  "今天是你的日子，全世界的风都替你温柔。",
+  "愿我们的故事，还能写很久很久。",
+  "想你的时候，风都是甜的。",
+  "祝你一举高中，金榜题名，前程似锦。",
+  "愿备考不慌不乱，考场如有神助。",
+  "祝论文顺利、答辩顺利、工作顺利，毕业快乐。",
+  "愿你熬过的夜都有回报，写的代码都不报错。",
+  "愿你所学的都会考，考到的都会做。",
+  "愿你此去前程似锦，归来仍是少年。",
+  "祝顺利上岸，从此春风得意，得偿所愿。",
+  "愿你在考场之外，也一直被温柔以待。",
+  "愿录取通知书来得比夏天更快。",
+  "愿你把书读薄，把路走宽。",
+  "千山鸟飞绝，万径人踪灭。",
+  "忽如一夜春风来，千树万树梨花开。",
+  "日暮苍山远，天寒白屋贫。",
+  "明月照积雪，朔风劲且哀。",
+  "海内存知己，天涯若比邻。",
+  "但愿人长久，千里共婵娟。",
+  "长风破浪会有时，直挂云帆济沧海。",
+  "春风得意马蹄疾，一日看尽长安花。",
+  "山水一程，三生有幸。",
+  "心安即是归处，行远不改初心。",
+  "愿你抬头有星辰，低头有饭菜，回头有故人。",
+  "愿你遇事有办法，遇人有善意，遇难有退路。",
+  "愿你的生活，安静时能读诗，热闹时有酒喝。",
+  "愿你被生活善待，也善待自己。",
+  "愿所有等待都不被辜负，所有奔赴都有回应。",
+  "愿我们不慌不忙，把日子过成喜欢的样子。",
+  "愿你有说不完的好消息，遇不完的好运气。",
+  "千言万语，都不如一句：愿你平安。",
+  "愿你今夜好眠，明天好运。",
+  "愿你的每一年，都值得被纪念。"
+];
+
+/* ============================================================
+   ③ 工具
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const $list = $("list"), $hint = $("hint"), $upd = $("upd"), $metaText = $("metaText");
+const $editor = $("editor"), $toast = $("toast"), $rows = $("editRows"), $bulk = $("bulk");
+const $ta = $("ta"), $nameIp = $("nameIp"), $seg = $("seg");
+
+const KEY_MINE = "fg2_mine_v3";
+const KEY_NAME = "fg2_name";
+
+function esc(s){
+  return s.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+}
+function escAttr(s){ return esc(s).replace(/"/g, "&quot;"); }
+
+function pad2(n){ return String(n).padStart(2, "0"); }
+function nowText(){
+  const d = new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+let tid = null;
+function toast(msg, ms){
+  $toast.textContent = msg;
+  $toast.classList.add("show");
+  clearTimeout(tid);
+  tid = setTimeout(() => $toast.classList.remove("show"), ms || 1700);
+}
+
+async function copyText(text){
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  }catch(e){}
+  try{
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.setAttribute("readonly", "");
+    t.style.position = "fixed";
+    t.style.top = "-2000px";
+    document.body.appendChild(t);
+    t.select();
+    t.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(t);
+    return ok;
+  }catch(e){ return false; }
+}
+
+/* ============================================================
+   ④ 我的版本（本地）
+   ============================================================ */
+function loadMine(){
+  try{
+    const raw = localStorage.getItem(KEY_MINE);
+    if(!raw) return DEFAULT.slice();
+    const obj = JSON.parse(raw);
+    if(obj && obj.version === VERSION && Array.isArray(obj.items) && obj.items.length){
+      return obj.items.filter(s => typeof s === "string" && s.trim());
+    }
+  }catch(e){}
+  return DEFAULT.slice();
+}
+function saveMine(arr){
+  try{ localStorage.setItem(KEY_MINE, JSON.stringify({ version: VERSION, items: arr })); }catch(e){}
+}
+
+let mine = loadMine();
+const mineCustom = () => JSON.stringify(mine) !== JSON.stringify(DEFAULT);
+
+/* ============================================================
+   ⑤ 公共版本（GitHub 仓库）
+   ============================================================ */
+let shared = null;            // {items, editor, updated}
+let sharedState = "unconfigured";  // unconfigured | loading | ok | empty | error
+let sharedError = "";
+
+const sharedReady = () => !!(SHARED.owner && SHARED.repo);
+
+const ghUrl = () =>
+  `https://api.github.com/repos/${SHARED.owner}/${SHARED.repo}/contents/${SHARED.path}`;
+
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for(let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64){
+  const bin = atob((b64 || "").replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function ghGet(withToken){
+  const h = { "Accept": "application/vnd.github+json" };
+  if(withToken && SHARED.token) h["Authorization"] = "Bearer " + SHARED.token;
+  return fetch(`${ghUrl()}?ref=${SHARED.branch}&t=${Date.now()}`, { headers: h, cache: "no-store" });
+}
+
+async function loadShared(){
+  if(!sharedReady()){ sharedState = "unconfigured"; render(); return; }
+  sharedState = "loading"; sharedError = ""; render();
+
+  try{
+    let res = await ghGet(true);
+    if(res.status === 401 && SHARED.token) res = await ghGet(false);   // 令牌失效时退回公开读
+
+    if(res.status === 404){ shared = null; sharedState = "empty"; render(); return; }
+    if(!res.ok) throw new Error("HTTP " + res.status);
+
+    const data = await res.json();
+    const obj = JSON.parse(b64dec(data.content));
+    const arr = Array.isArray(obj.items) ? obj.items.filter(s => typeof s === "string" && s.trim()) : [];
+
+    shared = {
+      items: arr,
+      editor: obj.editor || "匿名",
+      updated: obj.updated || ""
+    };
+    sharedState = arr.length ? "ok" : "empty";
+    render();
+  }catch(e){
+    sharedState = "error";
+    sharedError = (e && e.message) || "网络异常";
+    render();
+  }
+}
+
+async function pushShared(arr, editor){
+  if(!SHARED.token) throw new Error("令牌还没配置");
+  const payload = { items: arr, editor: editor, updated: nowText() };
+
+  for(let attempt = 0; attempt < 2; attempt++){
+    let sha = null;
+    const head = await ghGet(true);
+    if(head.ok){ sha = (await head.json()).sha; }
+    else if(head.status !== 404){ throw new Error("读取失败 HTTP " + head.status); }
+
+    const body = {
+      message: `update by ${editor} · ${payload.updated}`,
+      content: b64enc(JSON.stringify(payload, null, 2)),
+      branch: SHARED.branch
+    };
+    if(sha) body.sha = sha;
+
+    const res = await fetch(ghUrl(), {
+      method: "PUT",
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + SHARED.token
+      },
+      body: JSON.stringify(body)
+    });
+
+    if(res.ok){
+      shared = { items: arr, editor: editor, updated: payload.updated };
+      sharedState = "ok";
+      return;
+    }
+    if(res.status === 409 && attempt === 0) continue;   // 别人刚改过，重取 sha 再写一次
+
+    const t = await res.text();
+    throw new Error("写入失败 HTTP " + res.status + " " + t.slice(0, 100));
+  }
+  throw new Error("写入冲突，请再点一次保存");
+}
+
+/* ============================================================
+   ⑥ 渲染
+   ============================================================ */
+let tab = "mine";
+const copied = { mine: new Set(), share: new Set() };
+
+function currentItems(){
+  return tab === "mine" ? mine : (shared ? shared.items : []);
+}
+
+function renderTabs(){
+  $("tabMine").classList.toggle("on", tab === "mine");
+  $("tabShare").classList.toggle("on", tab === "share");
+  $("nMine").textContent = mine.length;
+  $("nShare").textContent = shared ? shared.items.length : 0;
+  $("refreshBtn").hidden = !(tab === "share" && sharedReady());
+}
+
+function renderMeta(){
+  if(tab === "mine"){
+    $metaText.innerHTML =
+      `<span>共 <b>${mine.length}</b> 条 · <span class="badge mine">默认</span>${mineCustom() ? " 已改为本机自定义" : ""}</span>`;
+    $upd.innerHTML = `<span class="lbl">上次更新时间是：</span>${LAST_UPDATE}`;
+  }else{
+    if(sharedState === "ok"){
+      $metaText.innerHTML =
+        `<span>共 <b>${shared.items.length}</b> 条 · <span class="badge share">共享</span>` +
+        `<span class="who">${esc(shared.editor)}</span> 更新于 ${esc(shared.updated || "—")}</span>`;
+    }else if(sharedState === "empty"){
+      $metaText.innerHTML = `<span><span class="badge share">共享</span> 还没有人更新过</span>`;
+    }else if(sharedState === "loading"){
+      $metaText.innerHTML = `<span>正在读取公共版本…</span>`;
+    }else if(sharedState === "error"){
+      $metaText.innerHTML = `<span>公共版本读取失败：${esc(sharedError)}</span>`;
+    }else{
+      $metaText.innerHTML = `<span><span class="badge share">共享</span> 还没接上共享存储</span>`;
+    }
+    $upd.innerHTML = `<span class="lbl">上次更新时间是：</span>${LAST_UPDATE}`;
+  }
+}
+
+function showHint(html){
+  $hint.hidden = false;
+  $hint.innerHTML = html;
+  $list.innerHTML = "";
+}
+
+function renderList(){
+  const items = currentItems();
+
+  if(tab === "share"){
+    if(sharedState === "unconfigured"){
+      return showHint(`公共版本还没接上存储<br><small>需要在页面里填中转地址</small>`);
+    }
+    if(sharedState === "loading"){
+      return showHint(`正在读取公共版本…<br><small>首次打开可能要一两秒</small>`);
+    }
+    if(sharedState === "error"){
+      return showHint(`公共版本读取失败<br><small>${esc(sharedError)}</small>
+        <div class="acts"><button class="ghost" onclick="location.reload()">重新加载</button></div>`);
+    }
+    if(sharedState === "empty" || !items.length){
+      return showHint(`公共版本还是空的<br><small>点标题连点 5 下，选「公共版本」把你的版本放上去，所有人都能看到</small>`);
+    }
+  }
+
+  $hint.hidden = true;
+  const set = copied[tab];
+  $list.innerHTML = items.map((t, i) =>
+    `<div class="row${set.has(i) ? " copied" : ""}" data-i="${i}" role="button" tabindex="0" title="点击复制">
+      <span class="idx">${pad2(i + 1)}</span>
+      <span class="txt">${esc(t)}</span>
+    </div>`
+  ).join("");
+}
+
+function render(){
+  renderTabs();
+  renderMeta();
+  renderList();
+}
+
+/* ============================================================
+   ⑦ 复制
+   ============================================================ */
+$list.addEventListener("click", async e => {
+  const row = e.target.closest(".row");
+  if(!row) return;
+  const items = currentItems();
+  const text = items[Number(row.dataset.i)];
+  if(text === undefined) return;
+
+  const ok = await copyText(text);
+  if(!ok){ toast("复制失败，请手动选中文字"); return; }
+
+  copied[tab].add(Number(row.dataset.i));
+  row.classList.add("copied");
+  toast("已复制：" + (text.length > 15 ? text.slice(0, 15) + "…" : text));
+});
+
+$list.addEventListener("keydown", e => {
+  if(e.key !== "Enter" && e.key !== " ") return;
+  const row = e.target.closest(".row");
+  if(!row) return;
+  e.preventDefault();
+  row.click();
+});
+
+$("copyAllBtn").addEventListener("click", async () => {
+  const items = currentItems();
+  if(!items.length){ toast("这边还是空的"); return; }
+  const ok = await copyText(items.map((t, i) => (i + 1) + ". " + t).join("\n"));
+  toast(ok ? "已复制 " + items.length + " 条" : "复制失败，请手动复制");
+});
+
+/* 切换版本 */
+$("tabMine").addEventListener("click", () => { tab = "mine"; render(); });
+$("tabShare").addEventListener("click", () => {
+  tab = "share";
+  render();
+  if(sharedState === "unconfigured" || sharedState === "error") loadShared();
+});
+$("refreshBtn").addEventListener("click", () => loadShared());
+
+/* 说明折叠 */
+$("guideBtn").addEventListener("click", () => {
+  const body = $("guideBody");
+  const willHide = !body.hidden;
+  body.hidden = willHide;
+  $("guideBtn").textContent = willHide ? "使用说明 ▸" : "使用说明 ▾";
+});
+
+/* ============================================================
+   ⑧ 隐藏编辑入口：连点标题 5 下 / 网址加 #edit
+   ============================================================ */
+let clicks = 0, clickTimer = null;
+$("title").addEventListener("click", () => {
+  clicks++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(() => { clicks = 0; }, 1200);
+  if(clicks >= 5){ clicks = 0; openEditor(tab === "share" && sharedReady() ? "share" : "mine"); }
+});
+
+let draft = [];
+let editTarget = "mine";
+
+function renderEditRows(){
+  $rows.innerHTML = draft.map((t, i) =>
+    `<div class="erow">
+      <span class="eidx">${pad2(i + 1)}</span>
+      <input class="einp" data-i="${i}" value="${escAttr(t)}" spellcheck="false">
+    </div>`
+  ).join("");
+}
+
+function applyTargetUI(){
+  $seg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === editTarget));
+  $nameIp.hidden = editTarget !== "share";
+  $("editWarn").textContent = editTarget === "mine"
+    ? "我的版本只保存在你这台设备，别人看到的仍是默认版"
+    : "公共版本会写进共享仓库，所有人都能看到";
+  $("resetBtn").textContent = editTarget === "mine" ? "跟随默认" : "用我的版覆盖";
+}
+
+function openEditor(target){
+  editTarget = target || "mine";
+  draft = (editTarget === "mine" ? mine : (shared ? shared.items : [])).slice();
+  if(!draft.length) draft = mine.slice();
+  $nameIp.value = localStorage.getItem(KEY_NAME) || "";
+  renderEditRows();
+  applyTargetUI();
+  $bulk.hidden = true;
+  $editor.hidden = false;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  toast("编辑模式已开启");
+}
+
+$seg.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if(!b) return;
+  editTarget = b.dataset.t;
+  draft = (editTarget === "mine" ? mine : (shared ? shared.items : [])).slice();
+  if(!draft.length) draft = mine.slice();
+  renderEditRows();
+  applyTargetUI();
+  $bulk.hidden = true;
+});
+
+$rows.addEventListener("input", e => {
+  const inp = e.target.closest(".einp");
+  if(!inp) return;
+  draft[Number(inp.dataset.i)] = inp.value;
+});
+
+$("bulkBtn").addEventListener("click", () => {
+  $bulk.hidden = false;
+  $ta.value = draft.join("\n");
+  $ta.focus();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+const NOISE = /^(?:第\s*\d{1,3}\s*[条句]|[(（\[【]?\d{1,3}[)）\]】]?)\s*[.、,，:：。]?\s*/;
+function parse(text){
+  return text.split(/\r?\n/)
+    .map(l => l.replace(NOISE, "").trim())
+    .filter(l => l.length > 0);
+}
+
+$("applyBtn").addEventListener("click", () => {
+  const arr = parse($ta.value);
+  if(!arr.length){ toast("没识别到内容，试试一行一条"); return; }
+  draft = arr;
+  renderEditRows();
+  $bulk.hidden = true;
+  toast("已整理成 " + draft.length + " 条，可按序号逐条改", 3200);
+});
+
+$("saveBtn").addEventListener("click", async () => {
+  const arr = draft.map(s => s.trim()).filter(s => s.length > 0);
+  if(!arr.length){ toast("清单是空的，先填点内容"); return; }
+
+  if(editTarget === "mine"){
+    mine = arr;
+    saveMine(mine);
+    copied.mine.clear();
+    tab = "mine";
+    render();
+    $editor.hidden = true;
+    toast("已保存 " + mine.length + " 条（仅本设备生效）", 4200);
+    return;
+  }
+
+  // 保存到公共版本
+  if(!sharedReady()){ toast("共享中转地址还没配置"); return; }
+  const name = ($nameIp.value || "").trim();
+  if(!name){ toast("先填个昵称，方便别人知道是谁改的"); $nameIp.focus(); return; }
+  localStorage.setItem(KEY_NAME, name);
+
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "上传中…";
+  try{
+    await pushShared(arr, name);
+    await loadShared();
+    tab = "share";
+    copied.share.clear();
+    render();
+    $editor.hidden = true;
+    toast("已更新公共版本，所有人都能看到", 4200);
+  }catch(err){
+    toast("更新失败：" + (err.message || "网络异常"), 4000);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = "保存";
+  }
+});
+
+$("resetBtn").addEventListener("click", () => {
+  if(editTarget === "mine"){
+    mine = DEFAULT.slice();
+    copied.mine.clear();
+    saveMine(mine);
+    draft = mine.slice();
+  }else{
+    draft = mine.slice();
+  }
+  renderEditRows();
+  $bulk.hidden = true;
+  render();
+  toast(editTarget === "mine" ? "已恢复默认（本机生效）" : "已载入我的版本，点保存才会发布", 3200);
+});
+
+$("cancelBtn").addEventListener("click", () => { $editor.hidden = true; });
+
+/* ============================================================
+   ⑨ 启动
+   ============================================================ */
+render();
+if(sharedReady()) loadShared();
+if(location.hash === "#edit") openEditor("mine");
+</script>
+</body>
+</html>
